@@ -13,7 +13,7 @@ Tudo em português, no seu computador e sem depender de internet.
 [![CI](https://github.com/barbieri97/cubolab/actions/workflows/ci.yml/badge.svg)](https://github.com/barbieri97/cubolab/actions/workflows/ci.yml)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-14a35a)](LICENSE)
 
-### [⬇ Baixar para Windows, Linux ou macOS](https://github.com/barbieri97/cubolab/releases/latest)
+### [⬇ Baixar para Windows ou Linux](https://github.com/barbieri97/cubolab/releases/latest)
 
 <img src="docs/img/cronometro.png" width="860" alt="Tela do cronômetro, com embaralhamento, tempo, médias e desenho do cubo" />
 
@@ -68,18 +68,17 @@ Baixe o arquivo do seu sistema na [última versão](https://github.com/barbieri9
 |---|---|
 | Windows 10 ou 11 (64 bits) | `CuboLab-…-win-x64.exe` |
 | Linux (64 bits) | `CuboLab-…-linux-x86_64.AppImage` |
-| macOS com Apple Silicon | `CuboLab-…-mac-arm64.dmg` |
-| macOS com Intel | `CuboLab-…-mac-x64.dmg` |
+
+Ainda não há instalador para macOS. O código tem a configuração, mas ela não foi testada: dá para tentar com `npm run dist` em um Mac.
 
 O app ainda não tem certificado pago de assinatura, então o sistema pode pedir uma confirmação na primeira vez:
 
 - **Windows:** se aparecer "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**.
-- **macOS:** tente abrir o app uma vez. Depois vá em **Ajustes do Sistema → Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
 - **Linux:** dê permissão de execução com `chmod +x CuboLab-*.AppImage` e abra o arquivo. Algumas distribuições pedem o pacote `libfuse2`.
 
 ### Atualizações
 
-O CuboLab procura versões novas ao abrir e a cada 4 horas. No Windows e no Linux, você baixa e instala pelo próprio app. No macOS, ele avisa e abre a página de download. Sem internet, tudo continua funcionando.
+O CuboLab procura versões novas ao abrir e a cada 4 horas. Você baixa e instala pelo próprio app. Sem internet, tudo continua funcionando.
 
 ## Seus dados
 
@@ -114,7 +113,7 @@ src/renderer  telas em Vue
 
 Os algoritmos dos artigos passam por teste automático no motor: casos de OLL, PLL e similares precisam resolver o que prometem sem estragar o que já estava pronto.
 
-**Para lançar uma versão:** rode `npm version patch` (ou `minor`, `major`) e `git push --follow-tags`. O GitHub Actions testa, compila nos três sistemas e publica a release só quando tudo estiver pronto.
+**Para lançar uma versão:** rode `npm version patch` (ou `minor`, `major`) e `git push --follow-tags`. O GitHub Actions testa, compila para Windows e Linux e publica a release só quando tudo estiver pronto.
 
 ## Créditos
 

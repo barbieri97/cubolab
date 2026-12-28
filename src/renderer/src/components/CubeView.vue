@@ -50,7 +50,9 @@ function down(e: PointerEvent): void {
   emit('grab', e, e.clientX - r.left, e.clientY - r.top)
 }
 const resetView = (): void => { view.value = defaultView(props.puzzle) }
-defineExpose({ view, hits: () => hits, canvas, startOrbit, resetView })
+// Um clique antes do quadro pendente usaria posições antigas (ou nenhuma, logo ao abrir a tela).
+const freshHits = (): Hit[] => { if (frame) { cancelAnimationFrame(frame); draw() } return hits }
+defineExpose({ view, hits: freshHits, canvas, startOrbit, resetView })
 </script>
 <template>
   <canvas ref="canvas" role="img" :aria-label="label ?? 'Desenho 3D do cubo'" :title="orbit ? 'Arraste para girar a visão; clique duplo para voltar' : undefined" @pointerdown="down" @dblclick="orbit && resetView()" />

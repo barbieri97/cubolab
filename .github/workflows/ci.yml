@@ -19,6 +19,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      # O Electron baixa o executável no primeiro uso; aqui, uma vez só, antes dos testes em paralelo.
+      - run: npx install-electron
       - name: Fluxos no Electron (Linux)
         if: runner.os == 'Linux'
         run: xvfb-run -a npx playwright test

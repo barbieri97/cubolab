@@ -19,7 +19,7 @@
     "start": "electron-vite preview",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "e2e": "electron-vite build && playwright test",
+    "e2e": "install-electron && electron-vite build && playwright test",
     "dist": "electron-vite build && electron-builder --publish never",
     "postinstall": "node scripts/copy-cubing.mjs",
     "icon": "node --experimental-strip-types scripts/icon.ts"

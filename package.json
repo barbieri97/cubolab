@@ -1,0 +1,49 @@
+{
+  "name": "cubolab",
+  "productName": "CuboLab",
+  "version": "1.0.0",
+  "description": "Treine cubo mágico: cronômetro, embaralhador, estudos animados e análise de desempenho.",
+  "author": "André Barbieri <78058535+barbieri97@users.noreply.github.com>",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "./out/main/index.js",
+  "homepage": "https://github.com/barbieri97/cubolab",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/barbieri97/cubolab.git"
+  },
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "e2e": "electron-vite build && playwright test",
+    "dist": "electron-vite build && electron-builder --publish never",
+    "postinstall": "node scripts/copy-cubing.mjs",
+    "icon": "node --experimental-strip-types scripts/icon.ts"
+  },
+  "devDependencies": {
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "cubing": "^0.66.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "pinia": "^4.1.1",
+    "rolldown": "^1.2.19",
+    "typescript": "5.9",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.7",
+    "vue-tsc": "^3.4.5"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}

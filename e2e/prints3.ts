@@ -1,0 +1,21 @@
+import { launch, register, seed } from './helpers.ts'
+let s = await launch(); await register(s.page, 'Visitante'); await s.app.close(); await seed(s.data, 'Visitante')
+s = await launch(s.data); const { page, app, errors } = s
+await page.getByLabel('Usuário').fill('Visitante'); await page.getByLabel('Senha', { exact: true }).fill('senha-de-teste'); await page.getByRole('button', { name: 'Entrar' }).click(); await page.waitForSelector('nav')
+const shot = (n: string) => page.screenshot({ path: `prints/${n}.png` })
+const main = page.locator('main'), scroll = (y: number) => main.evaluate((m, v) => m.scrollTo(0, v), y)
+await page.getByRole('link', { name: 'Estudos' }).click(); await page.waitForTimeout(300); await shot('09-estudos')
+const visit = async (id: string, shots: [string, number][]) => { await page.evaluate((i) => { location.hash = `#/estudos/${i}` }, id); await page.waitForTimeout(500); for (const [n, y] of shots) { await scroll(y); await page.waitForTimeout(250); await shot(n) } }
+await visit('333-ultima-camada', [['10-333-iniciante', 0]])
+await visit('333-primeira-camada', [['10-333-cruz', 560]])
+await visit('333-f2l', [['10-333-f2l', 420]])
+await visit('333-pll', [['10-333-pll', 100]])
+await page.getByRole('button', { name: /^Ua/ }).click(); await page.getByRole('button', { name: 'Tocar animação' }).click(); await page.waitForTimeout(900); await shot('10-333-pll-anima'); await page.getByRole('button', { name: 'Fechar' }).click()
+await visit('333-oll', [['10-333-oll', 300]])
+await visit('222-ortega', [['11-222-ortega', 420], ['11-222-pbl', 1050]])
+await visit('444-centros', [['12-444-centros', 200]])
+await visit('444-paridades', [['12-444-paridade', 300]])
+await visit('pyra-camadas', [['13-pyra', 700]])
+await visit('pyra-l4e', [['13-pyra-l4e', 200]])
+await page.getByRole('link', { name: 'Metas e nível' }).click(); await page.getByRole('button', { name: '3x3', exact: true }).click(); for (const t of ['Leio a notação sem consultar', 'Faço a cruz branca com as laterais certas', 'Completo a primeira camada']) await page.getByLabel(t).check(); await shot('14-metas')
+console.log('erros:', errors.filter((e) => !/Scramble/.test(e))); await app.close()

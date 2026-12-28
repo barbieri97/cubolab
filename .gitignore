@@ -1,0 +1,8 @@
+node_modules/
+out/
+dist/
+src/renderer/public/vendor/
+test-results/
+playwright-report/
+prints/
+*.log

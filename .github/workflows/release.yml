@@ -1,0 +1,73 @@
+name: Release
+on:
+  push: { tags: ["v*"] }
+permissions: { contents: read }
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: A tag precisa bater com a versão do package.json
+        run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+
+  compilar:
+    needs: conferir
+    strategy:
+      matrix:
+        include:
+          - { os: windows-latest, flag: --win, exe: dist/win-unpacked/CuboLab.exe }
+          - { os: ubuntu-latest, flag: --linux, exe: dist/linux-unpacked/cubolab }
+          - { os: macos-latest, flag: --mac, exe: dist/mac-arm64/CuboLab.app/Contents/MacOS/CuboLab }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npx electron-builder ${{ matrix.flag }} --publish never
+      - name: Testar o app empacotado (Linux)
+        if: runner.os == 'Linux'
+        env: { CUBOLAB_EXE: "${{ github.workspace }}/${{ matrix.exe }}" }
+        run: xvfb-run -a npx playwright test
+      - name: Testar o app empacotado
+        if: runner.os != 'Linux'
+        env: { CUBOLAB_EXE: "${{ github.workspace }}/${{ matrix.exe }}" }
+        run: npx playwright test
+      - name: Conferir a assinatura local do macOS
+        if: runner.os == 'macOS'
+        run: codesign --verify --deep --strict dist/mac/CuboLab.app dist/mac-arm64/CuboLab.app
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pacote-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            dist/CuboLab-*
+            dist/latest*.yml
+
+  # Só depois dos três sistemas prontos: ninguém recebe uma atualização pela metade.
+  publicar:
+    needs: compilar
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { path: pacotes, merge-multiple: true }
+      - name: Conferir que nada falta
+        run: |
+          cd pacotes && ls -la
+          v="${GITHUB_REF_NAME#v}"
+          for f in latest.yml latest-linux.yml latest-mac.yml "CuboLab-$v-win-x64.exe" "CuboLab-$v-linux-x86_64.AppImage" "CuboLab-$v-mac-x64.dmg" "CuboLab-$v-mac-arm64.dmg" "CuboLab-$v-mac-x64.zip" "CuboLab-$v-mac-arm64.zip"; do
+            test -s "$f" || { echo "Falta $f"; exit 1; }
+          done
+      - name: Criar rascunho, enviar tudo e publicar
+        run: |
+          notas="docs/notas/$GITHUB_REF_NAME.md"
+          if [ -f "$notas" ]; then set -- --notes-file "$notas"; else set -- --generate-notes; fi
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "CuboLab ${GITHUB_REF_NAME#v}" "$@" pacotes/*
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest

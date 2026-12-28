@@ -1,0 +1,35 @@
+import { launch, register, seed } from './helpers.ts'
+let s = await launch()
+await register(s.page, 'Visitante')
+await s.app.close()
+await seed(s.data, 'Visitante')
+s = await launch(s.data)
+const { page, app, errors } = s
+await page.getByLabel('Usuário').fill('Visitante'); await page.getByLabel('Senha', { exact: true }).fill('senha-de-teste'); await page.getByRole('button', { name: 'Entrar' }).click()
+await page.waitForSelector('nav')
+const shot = (n: string) => page.screenshot({ path: `prints/${n}.png` })
+await page.waitForTimeout(1500)
+await shot('03-cronometro')
+await page.keyboard.down('Space'); await page.waitForTimeout(150); await shot('03-pronto'); await page.keyboard.up('Space')
+await page.waitForTimeout(1200); await shot('03-correndo')
+await page.keyboard.press('Space'); await page.waitForTimeout(500); await shot('03-parado')
+await page.getByRole('button', { name: 'Apagar', exact: true }).click(); await page.waitForTimeout(200)
+const go = async (n: string) => { await page.getByRole('link', { name: n }).click(); await page.waitForTimeout(500) }
+await go('Histórico'); await page.getByLabel('Selecionar resolução 118').check(); await shot('04-historico')
+await page.getByRole('button', { name: /Fora do padrão/ }).click(); await page.waitForTimeout(200); await shot('04-fora-do-padrao')
+await page.getByLabel('Selecionar todos').check(); await page.getByRole('button', { name: /Apagar selecionados/ }).click(); await page.getByRole('dialog').getByRole('button', { name: 'Apagar' }).click(); await page.locator('.toast').first().waitFor({ state: 'detached', timeout: 30000 }); await page.waitForTimeout(9000)
+await go('Desempenho'); await shot('05-desempenho'); await page.locator('main').evaluate((m) => m.scrollTo(0, 9999)); await page.waitForTimeout(200); await shot('05-graficos')
+await go('Cubo virtual'); await page.getByRole('button', { name: 'Embaralhar' }).click(); await page.waitForTimeout(900)
+const box = (await page.locator('.stage canvas').boundingBox())!
+await page.mouse.move(box.x + box.width * 0.62, box.y + box.height * 0.5); await page.mouse.down(); await page.mouse.move(box.x + box.width * 0.62, box.y + box.height * 0.5 - 70, { steps: 5 }); await shot('06-virtual'); await page.mouse.up()
+await go('Criar arte')
+for (const [t, f] of [['Amarelo', 'Feed 4:5'], ['Grafite', 'Story 9:16'], ['Azul', 'Feed 4:5'], ['Claro', 'Story 9:16']]) {
+  await page.getByRole('button', { name: t }).click(); await page.getByRole('button', { name: f }).click(); await page.waitForTimeout(250)
+  const b64 = await page.locator('.preview canvas').evaluate((c) => (c as HTMLCanvasElement).toDataURL('image/png').split(',')[1])
+  ;(await import('node:fs')).writeFileSync(`prints/07-arte-${t.toLowerCase()}.png`, Buffer.from(b64, 'base64'))
+}
+await shot('07-tela-arte')
+await page.getByRole('link', { name: /Conta e ajustes/ }).click(); await page.waitForTimeout(200); await page.getByLabel('Tema claro').check(); await page.waitForTimeout(200); await shot('08-conta')
+await go('Desempenho'); await shot('08-claro')
+console.log('erros:', errors.filter((e) => !/ScrambleForEvent|Scramble:|Scramble \(/.test(e)))
+await app.close()

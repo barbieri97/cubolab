@@ -1,0 +1,26 @@
+appId: br.dev.barbieri97.cubolab
+productName: CuboLab
+copyright: Copyright © 2026 André Barbieri
+directories: { output: dist }
+files: [out/**, package.json, LICENSE, THIRD_PARTY_NOTICES.md]
+artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+publish: { provider: github, owner: barbieri97, repo: cubolab }
+win:
+  target: [{ target: nsis, arch: [x64] }]
+nsis:
+  oneClick: true
+  perMachine: false
+  deleteAppDataOnUninstall: false
+linux:
+  target: [{ target: AppImage, arch: [x64] }]
+  category: Game
+  executableName: cubolab
+mac:
+  target:
+    - { target: dmg, arch: [x64, arm64] }
+    - { target: zip, arch: [x64, arm64] }
+  category: public.app-category.puzzle-games
+  # Sem certificado da Apple: assinatura local ("ad hoc"), exigida para abrir em Apple Silicon.
+  identity: '-'
+  hardenedRuntime: false
+  gatekeeperAssess: false

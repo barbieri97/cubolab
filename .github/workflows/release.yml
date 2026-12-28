@@ -1,7 +1,6 @@
 name: Release
 on:
   push: { tags: ["v*"] }
-  workflow_dispatch: # ensaio: compila e testa os pacotes, sem publicar
 permissions: { contents: read }
 jobs:
   conferir:
@@ -9,7 +8,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: A tag precisa bater com a versão do package.json
-        if: github.ref_type == 'tag'
         run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
 
   compilar:
@@ -19,7 +17,6 @@ jobs:
         include:
           - { os: windows-latest, flag: --win, exe: dist/win-unpacked/CuboLab.exe }
           - { os: ubuntu-latest, flag: --linux, exe: dist/linux-unpacked/cubolab }
-          - { os: macos-latest, flag: --mac, exe: dist/mac-arm64/CuboLab.app/Contents/MacOS/CuboLab }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
@@ -39,18 +36,6 @@ jobs:
         if: runner.os != 'Linux'
         env: { CUBOLAB_EXE: "${{ github.workspace }}/${{ matrix.exe }}" }
         run: npx playwright test
-      - name: Conferir assinatura local e DMG do macOS
-        if: runner.os == 'macOS'
-        run: |
-          for app in dist/mac/CuboLab.app dist/mac-arm64/CuboLab.app; do
-            codesign --verify --deep --strict --verbose=2 "$app"
-            lipo -archs "$app/Contents/MacOS/CuboLab"
-          done
-          for dmg in dist/*.dmg; do
-            hdiutil attach -nobrowse -readonly -mountpoint /tmp/cubolab-dmg "$dmg"
-            codesign --verify --deep --strict /tmp/cubolab-dmg/CuboLab.app
-            hdiutil detach /tmp/cubolab-dmg
-          done
       - uses: actions/upload-artifact@v7
         with:
           name: pacote-${{ runner.os }}
@@ -59,10 +44,9 @@ jobs:
             dist/CuboLab-*
             dist/latest*.yml
 
-  # Só depois dos três sistemas prontos: ninguém recebe uma atualização pela metade.
+  # Só depois dos dois sistemas prontos: ninguém recebe uma atualização pela metade.
   publicar:
     needs: compilar
-    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions: { contents: write }
     env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
@@ -74,7 +58,7 @@ jobs:
         run: |
           cd pacotes && ls -la
           v="${GITHUB_REF_NAME#v}"
-          for f in latest.yml latest-linux.yml latest-mac.yml "CuboLab-$v-win-x64.exe" "CuboLab-$v-linux-x86_64.AppImage" "CuboLab-$v-mac-x64.dmg" "CuboLab-$v-mac-arm64.dmg" "CuboLab-$v-mac-x64.zip" "CuboLab-$v-mac-arm64.zip"; do
+          for f in latest.yml latest-linux.yml "CuboLab-$v-win-x64.exe" "CuboLab-$v-linux-x86_64.AppImage"; do
             test -s "$f" || { echo "Falta $f"; exit 1; }
           done
       - name: Criar rascunho, enviar tudo e publicar
